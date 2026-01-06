@@ -107,8 +107,10 @@ class MainActivity : ComponentActivity() {
                                     .height(56.dp)
                             ) {
                                 Text(
-                                    text =
-                                        "TOSS COIN",
+                                    text = if (viewmodel.tossCount == 0)
+                                        "TOSS COIN"
+                                    else
+                                        "TOSS COIN • ${viewmodel.tossCount}",
                                     fontWeight = FontWeight.Bold
                                 )
                             }
