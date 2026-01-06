@@ -98,6 +98,7 @@ class MainActivity : ComponentActivity() {
 
                             Coin(viewModel = viewmodel)
                             Spacer(modifier = Modifier.weight(1f))
+                            TossStats(viewModel = viewmodel)
                             Spacer(modifier = Modifier.height(16.dp))
                             Button(
                                 onClick = { viewmodel.startToss() },
@@ -107,10 +108,7 @@ class MainActivity : ComponentActivity() {
                                     .height(56.dp)
                             ) {
                                 Text(
-                                    text = if (viewmodel.tossCount == 0)
-                                        "TOSS COIN"
-                                    else
-                                        "TOSS COIN • ${viewmodel.tossCount}",
+                                    text = "TOSS COIN",
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -197,7 +195,61 @@ fun Coin(viewModel: MainViewModel) {
         }
     }
 }
+@Composable
+fun TossStats(viewModel: MainViewModel) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly
+    ) {
 
+        StatItem(
+            label = "HEADS",
+            value = viewModel.headsCount,
+            emoji = "👑"
+        )
+
+        StatItem(
+            label = "TAILS",
+            value = viewModel.tailsCount,
+            emoji = "🦅"
+        )
+
+        StatItem(
+            label = "TOTAL",
+            value = viewModel.tossCount,
+            emoji = "🪙"
+        )
+    }
+}
+
+@Composable
+private fun StatItem(
+    label: String,
+    value: Int,
+    emoji: String
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(text = emoji, fontSize = 22.sp)
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Text(
+            text = value.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
 
 
 
