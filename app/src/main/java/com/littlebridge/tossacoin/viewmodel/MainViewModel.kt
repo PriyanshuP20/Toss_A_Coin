@@ -31,6 +31,11 @@ class MainViewModel : ViewModel() {
         isTossing = true
         finalResult = if (Random.nextBoolean()) "Heads" else "Tails"
     }
+    fun clearStats() {
+        tossCount =0
+        headsCount = 0
+        tailsCount = 0
+    }
 
     fun updateFaceForRotation(rotation: Float) {
         currentFace = if ((rotation / 180).toInt() % 2 == 0) {
