@@ -50,6 +50,7 @@ import com.littlebridge.tossacoin.R
 import com.littlebridge.tossacoin.utils.AppUpdateManagerHelper
 import com.littlebridge.tossacoin.utils.getAppVersion
 import com.littlebridge.tossacoin.utils.openCustomTab
+import com.littlebridge.tossacoin.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
 
 
@@ -57,7 +58,7 @@ import kotlinx.coroutines.launch
 fun AppDrawerContent(
     items: List<DrawerItem>,
     isLandscape: Boolean = false,
-    selectedItemId: String?,
+    selectedItemId: MainViewModel.DrawerItems?,
     onItemClick: (DrawerItem) -> Unit
 ) {
     val context = LocalContext.current
@@ -375,7 +376,7 @@ fun FooterActionRow(
 }
 
 data class DrawerItem(
-    val id: String,
+    val id: MainViewModel.DrawerItems,
     val title: String,
     val icon: ImageVector,
     val isLive: Boolean = true
