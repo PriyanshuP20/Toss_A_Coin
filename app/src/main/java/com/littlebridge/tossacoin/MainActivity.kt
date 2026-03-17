@@ -1,5 +1,6 @@
 package com.littlebridge.tossacoin
 
+import com.littlebridge.tossacoin.viewmodel.MainViewModel
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -47,79 +48,130 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.littlebridge.tossacoin.ui.theme.TossACoinTheme
-import com.littlebridge.tossacoin.viewmodel.MainViewModel
-import kotlinx.coroutines.delay
-import kotlin.random.Random
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.littlebridge.tossacoin.data.ThemeMode
+import com.littlebridge.tossacoin.data.ThemePreferences
+import com.littlebridge.tossacoin.ui.SettingsScreen
+
+enum class Screen { HOME, SETTINGS }
 
 class MainActivity : ComponentActivity() {
 
-    val viewmodel: MainViewModel by viewModels();
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         enableEdgeToEdge()
         setContent {
-            TossACoinTheme {
-                Scaffold(modifier =
-                    Modifier.fillMaxSize()
-                ) { innerPadding ->
-                    Box(){
-                        Image(
-                            painter = painterResource(R.drawable.bg_home),
-                            modifier = Modifier.fillMaxSize()
-                                .graphicsLayer(
-                                    blendMode = BlendMode.SrcOver,
-                                ),
-                            contentDescription = "background",
-                            contentScale = ContentScale.Crop,
+            val context = LocalContext.current
+            val themePreferences = remember { ThemePreferences(context) }
+            val themeMode by themePreferences.themeModeFlow.collectAsState()
+            
+            var currentScreen by remember { mutableStateOf(Screen.HOME) }
 
-                        )
-                        Box(
-                            modifier = Modifier.fillMaxSize()
-                                .background(color = Color.Black.copy(alpha = 0.5f),
-                            )
-                        )
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(innerPadding)
-                                .padding(24.dp),
-                            verticalArrangement = Arrangement.Center,
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-
-                            Text(
-                                text = "Toss a Coin",
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-
-                            Spacer(modifier = Modifier.weight(1f))
-
-                            Coin(viewModel = viewmodel)
-                            Spacer(modifier = Modifier.weight(1f))
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Button(
-                                onClick = { viewmodel.startToss() },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(56.dp)
-                            ) {
-                                Text(
-                                    text =
-                                        "TOSS COIN",
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-
+            TossACoinTheme(themeMode = themeMode) {
+                if (currentScreen == Screen.HOME) {
+                    HomeScreen(
+                        onNavigateToSettings = { currentScreen = Screen.SETTINGS }
+                    )
+                } else {
+                    SettingsScreen(
+                        themePreferences = themePreferences,
+                        onNavigateBack = { currentScreen = Screen.HOME }
+                    )
                 }
             }
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HomeScreen(
+    onNavigateToSettings: () -> Unit,
+    viewModel: MainViewModel = viewModel()
+) {
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text("") },
+                actions = {
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Settings",
+                            tint = Color.White
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                )
+            )
+        }
+    ) { innerPadding ->
+        Box(){
+            Image(
+                painter = painterResource(R.drawable.bg_home),
+                modifier = Modifier.fillMaxSize()
+                    .graphicsLayer(
+                        blendMode = BlendMode.SrcOver,
+                    ),
+                contentDescription = "background",
+                contentScale = ContentScale.Crop,
+            )
+            Box(
+                modifier = Modifier.fillMaxSize()
+                    .background(color = Color.Black.copy(alpha = 0.5f),
+                )
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+
+                Text(
+                    text = "Toss a Coin",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Coin(viewModel = viewModel)
+                Spacer(modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = { viewModel.startToss() },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Text(
+                        text = "TOSS COIN",
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun Coin(viewModel: MainViewModel) {
 
